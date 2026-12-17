@@ -133,7 +133,11 @@ jobs:
                           print("ALLAFRICA DATE FIELDS:", [elem.tag for elem in items[0]] if items else [])
 
                       for item in items:
-                          title = item.findtext("title", "").strip()
+                          original_title = item.findtext("title", "").strip()
+                          
+                          title = re.sub(r"(?i)^\s*news\s*:\s*", "", original_title)
+                          title = re.sub(r"#\w+", "", title)
+                          title = re.sub(r"\s+", " ", title).strip(" \t-–—|,")
                           link = item.findtext("link", "").strip()
                           date = item.findtext("pubDate", "")
                           published = parse_date(date)
@@ -205,11 +209,12 @@ jobs:
                                       break
 
                           article = {
-                              "title": title,
-                              "link": link,
-                              "date": date,
-                              "image": image_url
-                          }
+                             "title": title,
+                             "original_title": original_title,
+                             "link": link,
+                             "date": date,
+                             "image": image_url
+                        }
 
                           if age_hours <= 48:
                               recent_articles.append((published, article))
